@@ -44,6 +44,29 @@
     monospace = ["Atkinson Hyperlegible Mono" "Hack" "Noto Sans Mono" "Symbols Nerd Font"];
     serif = ["Times New Roman" "Noto Serif" "Symbols Nerd Font"];
   };
+  gtk = {
+    enable = true;
+    colorScheme = "dark";
+
+    theme = {
+      name = "Adwaita-dark";
+      package = pkgs.gnome-themes-extra;
+    };
+    iconTheme = {
+        name = "Adwaita";
+        package = pkgs.adwaita-icon-theme;
+    };
+    cursorTheme = {
+        name = "Adwaita";
+        package = pkgs.adwaita-icon-theme;
+        size = 24;
+    };
+    font = {
+        name = "Noto Sans";
+        size = 10;
+        package = pkgs.noto-fonts;
+    };
+  };
 
   # Home Manager is pretty good at managing dotfiles. The primary way to manage
   # plain files is through 'home.file'.
