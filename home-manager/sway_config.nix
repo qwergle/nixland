@@ -33,7 +33,7 @@
 
     output = {
       "*" = {
-        bg = "/usr/share/wallpapers/openSUSEdefault/contents/images/default-dark.png fill";
+        # bg = "/usr/share/wallpapers/openSUSEdefault/contents/images/default-dark.png fill";
       };
     };
 
@@ -67,10 +67,6 @@
       bindsym --no-warn XF86AudioPlay exec playerctl play-pause
       bindsym --no-warn XF86AudioNext exec playerctl next
       bindsym --no-warn XF86AudioPrev exec playerctl previous
-
-      # Lock screen
-      set $screenlock 'swaylock --config /etc/swaylock/openSUSEway.conf'
-      bindsym ${config.modifier}+l exec $screenlock
 
       # Idle: screen off after 16 min, lock before sleep
       exec swayidle -w \
