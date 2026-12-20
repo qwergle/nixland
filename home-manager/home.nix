@@ -35,6 +35,7 @@
     pkgs.wl-clipboard
     pkgs.swaylock
     pkgs.swayidle
+    pkgs.gh
   ];
 
   fonts.fontconfig.enable = true;
