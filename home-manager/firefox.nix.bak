@@ -1,0 +1,27 @@
+{ config, pkgs, flake-inputs, ... }@allargs:
+
+{
+  programs.firefox = {
+    enable = true;
+
+    languagePacks = [ "en-US" "de" ];
+
+    preferences = {
+      "browser.startup.homepage"     = "https://windows93.net";
+      "privacy.resistFingerprinting" = true;
+    };
+
+    policies = {
+      hardwareAcceleration = false;
+    };
+
+    profiles.default = {
+      settings = {
+        "sidebar.revamp" = true;
+        "sidebar.verticalTabs" = true;
+
+        "sidebar.visibility" = "always";
+      };
+    };
+  };
+}
