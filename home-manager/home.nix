@@ -36,6 +36,8 @@
     pkgs.swaylock
     pkgs.swayidle
     pkgs.gh
+    pkgs.ripgrep
+    pkgs.opencode
   ];
 
   fonts.fontconfig.enable = true;
