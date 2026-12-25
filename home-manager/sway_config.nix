@@ -176,6 +176,6 @@
       }
 
       # Polkit authentication agent
-      exec /usr/libexec/polkit-gnome-authentication-agent-1
+      exec ${pkgs.polkit_gnome}/libexec/polkit-gnome-authentication-agent-1
     '';
 }
