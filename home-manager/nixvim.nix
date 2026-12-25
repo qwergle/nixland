@@ -15,15 +15,11 @@ let
 in
 {
   opts = {
-    # indentation
     tabstop = 2;
     shiftwidth = 2;
     softtabstop = 2;
     expandtab = true;
-
-    # for colorizer / custom color schemes
     termguicolors = true;
-
     number = true;
     relativenumber = true;
     showtabline = 2; # dart.nvim lives in the tabline
@@ -86,18 +82,13 @@ in
     };
 
     gitsigns.enable = true;
-
     colorizer.enable = true;
-
-    trouble.enable = true; # i will add keymaps later
-
+    trouble.enable = true;
     none-ls.enable = true;
-
     lspconfig.enable = true;
     blink-cmp.enable = true;
     colorful-menu.enable = true;
     inc-rename.enable = true;
-
     vim-suda.enable = true;
 
     # the vault (was: obsidian.nvim in the lazy config)
