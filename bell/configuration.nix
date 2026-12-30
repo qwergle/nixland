@@ -3,6 +3,8 @@
 { pkgs, ... }:
 
 {
+  imports = [ ./keyd.nix ];
+
   networking.hostName = "bell";
   networking.networkmanager.enable = true;
 
