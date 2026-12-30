@@ -2,7 +2,8 @@
 
 - `home-manager/`: user config for `charlotte`
 - `nixos/`: athena's system config. **Its files are not in this repo yet**, see below.
-- `modules/eac.nix`: Easy Anti-Cheat as a separate boot entry
+- `bell/`: complete system config for bell, a ThinkCentre terminal
+- `modules/eac.nix`: Easy Anti-Cheat as a separate boot entry (athena)
 - `installer/`: installer ISO, install script and flash script
 
 `trunk` contains everything from both `main` and `master`.
@@ -50,14 +51,19 @@ nix build ./installer
 sudo ./installer/flash.sh /dev/sdX   # erases the stick
 ```
 
-The stick does not carry the system config. Attach a drive that has
-`nixland/nixos` on it, or on the live system run `gh auth login`,
-`gh repo clone qwergle/nixland` and pass `--flake "$PWD/nixland/nixos"`
-(works once the real files are in this repo).
-
-Boot it with Secure Boot **off** (the ISO is unsigned), connect with `nmtui`, then:
+Boot the stick with Secure Boot **off** (the ISO is unsigned), connect with
+`nmtui`, then:
 
 ```sh
-sudo install-athena --dry-run
-sudo install-athena
+sudo install-nixland --dry-run
+sudo install-nixland
 ```
+
+**bell** installs from the config on the stick. Afterwards, on bell, copy
+`/etc/nixos/installed-flake/hardware-configuration.nix` over the placeholder in
+`bell/` and commit it. For the user environment, clone this repo and run
+`home-manager switch --flake ./home-manager#charlotte`.
+
+**athena** is not on the stick. Attach a drive that has `nixland/nixos` on it,
+or run `gh auth login`, `gh repo clone qwergle/nixland` and pass
+`--flake "$PWD/nixland/nixos"` (works once the real files are in this repo).

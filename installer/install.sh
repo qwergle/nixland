@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
-# Guided installer for athena. Everything that can fail cheaply is checked
+# Guided NixOS installer for bell and athena. Everything that can fail cheaply is checked
 # BEFORE the target disk is touched.
 #
-#   sudo install-athena [--flake DIR] [--disk /dev/X] [--host NAME] [--dry-run] [--yes]
+#   sudo install-nixland [--flake DIR] [--disk /dev/X] [--host NAME] [--dry-run] [--yes]
 #
-# --flake  directory holding flake.nix (default: search attached drives)
-# --yes    skip confirmations; requires --disk
+# --host   machine to set up (default: ask)
+# --flake  directory holding flake.nix (default: the copy on this stick, then
+#          attached drives)
+# --yes    skip confirmations; requires --disk and --host
 set -euo pipefail
 
 FLAKE="${FLAKE:-}"
 DISK="${DISK:-}"
-HOST="${HOST_ATTR:-athena}"
+HOST="${HOST_ATTR:-}"
 LOGIN_USER="${LOGIN_USER:-charlotte}"
 YES="${YES:-0}"
 DRY="${DRY_RUN:-0}"
 
 SRC_MNT=/run/nixland-src
-WORK=/tmp/athena-flake
+WORK=/tmp/nixland-flake
+BUILTIN=/etc/nixland
 
 log() { echo "==> $*"; }
 warn() { echo "!!  $*" >&2; }
@@ -30,7 +33,7 @@ while [ $# -gt 0 ]; do
     --host) need "$@"; HOST="$2"; shift 2 ;;
     --dry-run) DRY=1; shift ;;
     --yes) YES=1; shift ;;
-    -h | --help) echo "install-athena [--flake DIR] [--disk /dev/X] [--host NAME] [--dry-run] [--yes]"; exit 0 ;;
+    -h | --help) echo "install-nixland [--flake DIR] [--disk /dev/X] [--host NAME] [--dry-run] [--yes]"; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac
 done
@@ -59,9 +62,17 @@ disk_of_path() {
 cleanup() { umount "$SRC_MNT" 2>/dev/null || true; }
 trap cleanup EXIT
 
-[ "$(id -u)" = 0 ] || die "run as root: sudo install-athena"
+[ "$(id -u)" = 0 ] || die "run as root: sudo install-nixland"
 [ "$YES" = 0 ] || [ -n "$DISK" ] || die "--yes requires --disk"
+[ "$YES" = 0 ] || [ -n "$HOST" ] || die "--yes requires --host"
 [ -d /sys/firmware/efi ] || die "not booted in UEFI mode; systemd-boot cannot be installed. Pick the stick's UEFI entry."
+
+# ── 0. choose the machine ───────────────────────────────────────────────────
+if [ -z "$HOST" ]; then
+  read -r -p "machine to set up, bell or athena [bell]: " HOST
+  HOST="${HOST:-bell}"
+fi
+[[ "$HOST" =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?$ ]] || die "invalid machine name: $HOST"
 
 # ── 1. choose the disk ──────────────────────────────────────────────────────
 if [ -z "$DISK" ]; then
@@ -91,6 +102,9 @@ search_tree() {
   return 1
 }
 
+if [ -z "$FLAKE" ] && [ -f "$BUILTIN/$HOST/flake.nix" ]; then
+  FLAKE="$BUILTIN/$HOST"
+fi
 if [ -z "$FLAKE" ]; then
   log "looking for nixland/nixos on attached drives"
   mkdir -p "$SRC_MNT"
@@ -123,7 +137,7 @@ log "config: $FLAKE"
 # Without .git, Nix sees every file, including the hardware config made below.
 rm -rf "$WORK"
 mkdir -p "$WORK"
-rsync -rl --exclude=.git --exclude='_darcs*' --exclude='result*' "$FLAKE"/ "$WORK"/
+rsync -rL --chmod=u+w --exclude=.git --exclude='_darcs*' --exclude='result*' "$FLAKE"/ "$WORK"/
 umount "$SRC_MNT" 2>/dev/null || true
 
 # ── 3. check network and config while the disk is still intact ──────────────
