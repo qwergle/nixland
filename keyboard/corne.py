@@ -6,7 +6,7 @@
 
 corne.json is the current layout:
   0 base     1 active while Shift is held (tap = Caps Lock, hold = Super)
-  2 symbols  3 numbers, arrows, media
+  2 symbols  3 numbers, arrows, tabs, media
 Layer 1 has to stay below 2 and 3, so Ctrl on layer 3 still wins over it.
 """
 import glob, json, os, select, struct, sys
