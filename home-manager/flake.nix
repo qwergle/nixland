@@ -41,7 +41,7 @@
         # home-manager evaluates its own nixpkgs — unfree must be allowed here too
         modules = [
           { nixpkgs.config.allowUnfree = true; }
-          ./home.nix ./firefox.nix ./theming.nix stylix.homeModules.stylix nixvim.homeModules.nixvim
+          ./home.nix ./firefox.nix ./obsidian.nix ./theming.nix stylix.homeModules.stylix nixvim.homeModules.nixvim
         ];
 
         # Optionally use extraSpecialArgs
