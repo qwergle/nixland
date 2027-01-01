@@ -162,6 +162,8 @@ package = flake-inputs.peerix.packages.${pkgs.stdenv.hostPlatform.system}.peerix
     vim
     tmux
     wget
+
+    usbutils # lsusb
   ];
 
   programs = {
