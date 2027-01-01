@@ -58,6 +58,7 @@
           ./configuration.nix # TODO: ABSORB INTO ROOT-CONFIG
           ./hardware-configuration.nix
           ./vr.nix
+          ./eac.nix
 
           cachyos.nixosModules.cachyos-eac
           cachyos.nixosModules.epic-eac

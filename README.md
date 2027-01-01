@@ -1,40 +1,22 @@
 # nixland
 
 - `home-manager/`: user config for `charlotte`
-- `nixos/`: athena's system config. **Its files are not in this repo yet**, see below.
+- `nixos/`: athena's system config, with Easy Anti-Cheat as a separate boot entry (`eac.nix`)
 - `bell/`: complete system config for bell, a ThinkCentre terminal
-- `modules/eac.nix`: Easy Anti-Cheat as a separate boot entry (athena)
 - `installer/`: installer ISO, install script and flash script
 
 `trunk` contains everything from both `main` and `master`.
 
-## Getting the real `nixos/` in here
+## The EAC boot entry
 
-`nixos/` on athena has its own `.git`, so this repo only stored a pointer to
-commit `bf5c1c5` and none of the files. On athena, in `~/nixland`:
+`nixos/eac.nix` keeps the default entry on an ordinary kernel and adds one
+marked `(eac)` with the signed kernel, its NVIDIA driver and the Epic service.
+Use `boot`, not `switch`, when this changes, since the kernel and driver change
+together:
 
 ```sh
-cp -a nixos ~/nixos-backup          # full copy, history included
-git fetch && git switch trunk
-ls nixos/flake.nix                  # stop if this is missing
-mv nixos/.git ~/nixos-git-history
-git rm --cached nixos
-git add nixos
-git status                          # check for secrets before committing
-git commit -m "Track the real nixos files" && git push
+sudo nixos-rebuild boot --flake ~/nixland/nixos#athena
 ```
-
-## Turning on the EAC entry
-
-1. `cp modules/eac.nix nixos/eac.nix` and `git add nixos/eac.nix`
-2. In `nixos/flake.nix`, add `./eac.nix` to athena's `modules`, next to the
-   CachyOS modules and overlay that are already there.
-3. Use `boot`, not `switch`: the kernel and driver change together.
-
-   ```sh
-   sudo nixos-rebuild boot --flake ~/nixland/nixos#athena
-   ```
-4. Reboot. The menu shows the normal entry and one marked `(eac)`.
 
 **Secure Boot:** EAC needs it on, with the CachyOS key enrolled. The normal
 entry's kernel is not signed, so firmware refuses it while Secure Boot is on.
@@ -66,4 +48,4 @@ sudo install-nixland
 
 **athena** is not on the stick. Attach a drive that has `nixland/nixos` on it,
 or run `gh auth login`, `gh repo clone qwergle/nixland` and pass
-`--flake "$PWD/nixland/nixos"` (works once the real files are in this repo).
+`--flake "$PWD/nixland/nixos"`.

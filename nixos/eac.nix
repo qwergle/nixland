@@ -8,7 +8,7 @@
 #   cachyos.nixosModules.epic-eac
 #   nixpkgs.overlays = [ cachyos.overlays.pinned ]
 #
-# See ./README.md for setup and the Secure Boot trade-off.
+# See ../README.md for setup and the Secure Boot trade-off.
 { lib, pkgs, ... }:
 
 {
