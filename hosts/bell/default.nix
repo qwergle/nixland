@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ./keyd.nix
+    ./vr.nix
   ];
 
   # Compressed swap in RAM; no swap partition needed.
