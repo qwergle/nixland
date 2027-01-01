@@ -8,7 +8,7 @@
 #   cachyos.nixosModules.epic-eac
 #   nixpkgs.overlays = [ cachyos.overlays.pinned ]
 #
-# See ../README.md for setup and the Secure Boot trade-off.
+# See ../../README.md for setup and the Secure Boot trade-off.
 { lib, pkgs, ... }:
 
 {
@@ -20,9 +20,6 @@
   # The bootloader is installed by the default system, never by a
   # specialisation, so the signed systemd-boot has to be enabled out here.
   cachyos-eac.enableBootloader = lib.mkForce true;
-
-  # root-config.nix sets timeout = 0, which hides the menu (and this entry).
-  boot.loader.timeout = lib.mkForce 5;
 
   # ── "eac" entry ───────────────────────────────────────────────────────────
   # A specialisation inherits everything above, so it needs a stronger

@@ -5,7 +5,7 @@
 #   sudo install-nixland [--flake DIR] [--disk /dev/X] [--host NAME] [--dry-run] [--yes]
 #
 # --host   machine to set up (default: ask)
-# --flake  directory holding flake.nix (default: the copy on this stick, then
+# --flake  the nixland folder, holding flake.nix (default: the copy on this stick, then
 #          attached drives)
 # --yes    skip confirmations; requires --disk and --host
 set -euo pipefail
@@ -96,17 +96,17 @@ esac
 # ── 2. find the config, copy it to RAM ──────────────────────────────────────
 search_tree() {
   local root="$1" d
-  for d in "$root"/nixland/nixos "$root"/nixos "$root"/home/*/nixland/nixos; do
-    if [ -f "$d/flake.nix" ]; then echo "$d"; return 0; fi
+  for d in "$root"/nixland "$root"/home/*/nixland; do
+    if [ -f "$d/flake.nix" ] && [ -d "$d/hosts/$HOST" ]; then echo "$d"; return 0; fi
   done
   return 1
 }
 
-if [ -z "$FLAKE" ] && [ -f "$BUILTIN/$HOST/flake.nix" ]; then
-  FLAKE="$BUILTIN/$HOST"
+if [ -z "$FLAKE" ] && [ -f "$BUILTIN/flake.nix" ] && [ -d "$BUILTIN/hosts/$HOST" ]; then
+  FLAKE="$BUILTIN"
 fi
 if [ -z "$FLAKE" ]; then
-  log "looking for nixland/nixos on attached drives"
+  log "looking for nixland on attached drives"
   mkdir -p "$SRC_MNT"
   while read -r dev fstype; do
     case "$fstype" in vfat | exfat | ext4 | btrfs | xfs | ntfs) ;; *) continue ;; esac
@@ -131,6 +131,7 @@ if [ -z "$FLAKE" ]; then
 fi
 [ -n "$FLAKE" ] || die "no config found. Attach the drive with nixland/, or clone it and pass --flake DIR. Nothing was changed."
 [ -f "$FLAKE/flake.nix" ] || die "no flake.nix in $FLAKE. Nothing was changed."
+[ -d "$FLAKE/hosts/$HOST" ] || die "no hosts/$HOST in $FLAKE. Nothing was changed."
 [ "$(disk_of_path "$FLAKE")" != "$DISK" ] || die "$FLAKE is on $DISK, which is about to be wiped. Copy it elsewhere first."
 log "config: $FLAKE"
 
@@ -192,7 +193,7 @@ for part in "${PART}1" "${PART}2"; do
   uuid=$(blkid -s UUID -o value "$part")
   grep -q "$uuid" "$HW" || die "$HW does not mention $part ($uuid); stopping before install"
 done
-cp "$HW" "$WORK/hardware-configuration.nix"
+cp "$HW" "$WORK/hosts/$HOST/hardware-configuration.nix"
 
 # ── 7. install ──────────────────────────────────────────────────────────────
 log "installing (you will be asked for a root password at the end)"

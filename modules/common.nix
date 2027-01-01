@@ -1,4 +1,4 @@
-# multi-user flake setup
+# multi-user flake setup, shared by every machine (see hosts/ for the rest)
 # shamelessly copied (with major changes) from github:TLATER/dotfiles/nixos-config/default.nix
 {
   config,
@@ -11,7 +11,6 @@
     flake-inputs.peerix.nixosModules.peerix
     flake-inputs.sops-nix.nixosModules.sops
 
-    ./hardware-configuration.nix
     # i just use the protonvpn flatpak LMAO
   ];
 
@@ -81,7 +80,7 @@ package = flake-inputs.peerix.packages.${pkgs.stdenv.hostPlatform.system}.peerix
     # kernelPackages = pkgs.linuxPackages_latest;
 
     loader = {
-      timeout = 0;
+      timeout = 5; # 0 would hide the menu, and athena's eac entry with it
       efi.canTouchEfiVariables = true;
 
       systemd-boot = {
@@ -107,6 +106,27 @@ package = flake-inputs.peerix.packages.${pkgs.stdenv.hostPlatform.system}.peerix
 
   time.timeZone = "America/New_York";
 
+  i18n.defaultLocale = "en_US.UTF-8";
+  i18n.extraLocaleSettings = {
+    LC_ADDRESS = "en_US.UTF-8";
+    LC_IDENTIFICATION = "en_US.UTF-8";
+    LC_MEASUREMENT = "en_US.UTF-8";
+    LC_MONETARY = "en_US.UTF-8";
+    LC_NAME = "en_US.UTF-8";
+    LC_NUMERIC = "en_US.UTF-8";
+    LC_PAPER = "en_US.UTF-8";
+    LC_TELEPHONE = "en_US.UTF-8";
+    LC_TIME = "en_US.UTF-8";
+  };
+
+  # Configure keymap in X11
+  services.xserver.xkb = {
+    layout = "us";
+    variant = "";
+  };
+
+  nixpkgs.config.allowUnfree = true;
+
   users = {
     defaultUserShell = pkgs.fish;
 
@@ -118,6 +138,7 @@ package = flake-inputs.peerix.packages.${pkgs.stdenv.hostPlatform.system}.peerix
     users = {
       charlotte = {
         isNormalUser = true;
+        description = "charlotte";
         extraGroups = ["wheel" "video" "networkmanager" "seat"];
       };
 
@@ -140,6 +161,7 @@ package = flake-inputs.peerix.packages.${pkgs.stdenv.hostPlatform.system}.peerix
     firefox
     vim
     tmux
+    wget
   ];
 
   programs = {
@@ -220,7 +242,5 @@ package = flake-inputs.peerix.packages.${pkgs.stdenv.hostPlatform.system}.peerix
     rtkit.enable = true; # for real-time audio i think?
     polkit.enable = true; # for sway/wayland
   };
-
-  system.stateVersion = "26.05";
 
 }

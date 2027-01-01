@@ -1,6 +1,6 @@
 # Caps Lock on every keyboard: tap = Esc, hold = Super.
 # With Shift: tap = Caps Lock, hold = Shift+Super.
-# Self-contained, so athena can import a copy too.
+# To use it on athena too, move this file's import to modules/common.nix.
 {
   services.keyd = {
     enable = true;

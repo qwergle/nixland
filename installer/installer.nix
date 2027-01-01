@@ -1,4 +1,5 @@
-# Minimal NixOS live image carrying the guided installer and bell's config.
+# Minimal NixOS live image carrying the guided installer and the
+# config for both machines.
 # Build: nix build ./installer      Flash: sudo ./installer/flash.sh /dev/sdX
 { lib, modulesPath, pkgs, ... }:
 
@@ -33,7 +34,10 @@
     '';
   };
 
-  environment.etc."nixland/bell".source = ../bell;
+  environment.etc."nixland".source = lib.fileset.toSource {
+    root = ../.;
+    fileset = lib.fileset.unions [ ../flake.nix ../flake.lock ../modules ../hosts ];
+  };
 
   services.getty.helpLine = lib.mkForce ''
 

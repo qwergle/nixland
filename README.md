@@ -1,21 +1,39 @@
 # nixland
 
+One system, two machines. Everything shared lives in one place, and each
+machine only adds its own hardware and extras.
+
+- `flake.nix`, `flake.lock`: define both machines, so they update together
+- `modules/common.nix`: the shared system (sway, audio, fonts, user, services)
+- `hosts/athena/`: NVIDIA, gaming, VR, local models, Easy Anti-Cheat
+- `hosts/bell/`: a ThinkCentre terminal; compressed swap and the Caps Lock keys
 - `home-manager/`: user config for `charlotte`
-- `nixos/`: athena's system config, with Easy Anti-Cheat as a separate boot entry (`eac.nix`)
-- `bell/`: complete system config for bell, a ThinkCentre terminal
 - `installer/`: installer ISO, install script and flash script
+- `keyboard/`: Corne layout and the script that loads it
 
-`trunk` contains everything from both `main` and `master`.
+## Rebuilding
 
-## The EAC boot entry
-
-`nixos/eac.nix` keeps the default entry on an ordinary kernel and adds one
-marked `(eac)` with the signed kernel, its NVIDIA driver and the Epic service.
-Use `boot`, not `switch`, when this changes, since the kernel and driver change
-together:
+On either machine; it picks the config that matches the hostname:
 
 ```sh
-sudo nixos-rebuild boot --flake ~/nixland/nixos#athena
+cd ~/nixland && git pull
+sudo nixos-rebuild switch --flake .
+```
+
+If the shared files changed, rebuild both. To update packages, run
+`nix flake update`, rebuild, and commit `flake.lock`.
+
+For the user environment: `home-manager switch --flake ./home-manager#charlotte`
+
+## The EAC boot entry (athena)
+
+`hosts/athena/eac.nix` keeps the default entry on an ordinary kernel and adds
+one marked `(eac)` with the signed kernel, its NVIDIA driver and the Epic
+service. Use `boot`, not `switch`, when this changes, since the kernel and
+driver change together:
+
+```sh
+sudo nixos-rebuild boot --flake ~/nixland
 ```
 
 **Secure Boot:** EAC needs it on, with the CachyOS key enrolled. The normal
@@ -41,11 +59,12 @@ sudo install-nixland --dry-run
 sudo install-nixland
 ```
 
-**bell** installs from the config on the stick. Afterwards, on bell, copy
-`/etc/nixos/installed-flake/hardware-configuration.nix` over the placeholder in
-`bell/` and commit it. For the user environment, clone this repo and run
-`home-manager switch --flake ./home-manager#charlotte`.
+The stick carries both machines' configs as they were when it was built. To
+install a newer one, clone this repo and pass `--flake "$PWD/nixland"`. Sticks
+made before `hosts/` existed can't install from this layout; reflash them.
 
-**athena** is not on the stick. Attach a drive that has `nixland/nixos` on it,
-or run `gh auth login`, `gh repo clone qwergle/nixland` and pass
-`--flake "$PWD/nixland/nixos"`.
+Afterwards, copy `hardware-configuration.nix` from
+`/etc/nixos/installed-flake/hosts/<name>/` into `hosts/<name>/` and commit it.
+
+**Forgot a password?** Don't reinstall. Boot the stick, mount the root partition
+on `/mnt`, run `sudo nixos-enter --root /mnt`, then `passwd charlotte`.
